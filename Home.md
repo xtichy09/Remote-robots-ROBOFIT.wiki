@@ -1,6 +1,6 @@
 # Remote robots WIKI
 
-#Abstract
+## Abstract
 Nowadays, there are no cheap and easy robot management systems which would be able to provide fast and secure communication over a public network.
 This work deals with creating a communication platform which enables secure global communication between a client and a robot and ensures management of robots. To solve the problem I have designed a communication layer based on client-server architecture allowing non-ros applications to communicate with platforms based on ROS, using a specified protocol.
 When solving the problem I divided the application into three different subsections: a web client, a client for the robot and a server.
