@@ -1,0 +1,19 @@
+The aim of my work was to create a system that will enable global and secure communication between the robot and the client, it will provide different levels of permissions and advanced management of users and robots. For this purpose, I have designed a communication layer \ref{fig:navrh} based on client-server architecture, which will allow non-ros applications to communicate with ROS \cite{ros} based platforms, using the specified protocol. \cite{dokumentace}
+\par 
+Communication layer can be divided into four basic parts. Each individual layer solves a specific task and from a spatial perspective, each subsection of applications can run on independent and globally remote machines.
+
+\subsection{Server}
+\label{server}
+The main part of the system is a server whose activities are divided into three subprocesses. \ref{fig:podnavrh} The main thread handles registration requests from clients, collects and distributes meta-data regarding clients and robots, deals with authentication and authorization of the client and the robot, handles rights and launching the communication channels between the client and the robot. This thread is always released only once by the machine, and persists throughout the operation of the server. The control cycle of the main thread is based on twisted framework \cite{twisted} and it operates on reactor \ref{fig:reactor}.
+\label{communicationthread}
+\par Communication thread represents a proxy server between the client and the robot completed with the management and control of communication. The proposed protocol \cite{dokumentace} ensures the communication between the web client and communication thread  where messages are transmitted via websockets. Communication between the communication thread and the robot is designed according to the same protocol and messages are transmitted using TCP/IP sockets. Messages for the robot are based on rosbridge \cite{rosbridgeprotocol} and are saved in JSON format.
+
+\par The last part of the server is a thread that provides video stream. It requires HTTP/GET header \cite{http} with precisely specified node and parameters necessary for proseccing the video from the client. In the next step the server sends this header to the process ensuring distribution of the video stream and its edit on the robot.
+
+\subsection{Web client}
+\label{webclient}
+The logic of the communication layer is that it connects non-ros application with a robot based on ros platform. As a non-ros applications we can generally consider any application in which it is possible to create a graphical user interface, while this platform has the ability to communicate with the server using web sockets or TCP/IP protocol. I implemented a GUI using a web interface, which was used in the library roslib \cite{roslib}, using rosbridge protocol \cite{rosbridgeprotocol}. The application uses my proposed protocol \cite{dokumentace} to communicate with different parts of the server described above. Messages for the robot are constructed using prescription of rosbridge protocol and formatted in JSON notation.
+
+\subsection{Robot client}
+\label{robotclient}
+This part of the system is the interface between roscore and communication layer. Its aim is to understand and realize the message received from the communication thread. It is divided into three basic threads \ref{fig:podnavrh}. The main thread collects meta-data regarding the robot and registers the robot into the system. Based on the request from the server this thread initiates startup of two other threads. Client's communication thread based on the input parameters connects to the communication server thread. Video-stream thread like communication thread connects to the server video-stream thread on the basis of information received from the server. This step creates a bridge between the server and the robot, which allows global communication and video transmission between them. 
